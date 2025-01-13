@@ -36,4 +36,8 @@ This page is for an operator of the camera board. When booted, the Coral runs a 
        - `0` for false, `1` for true. If image analysis is run, this filters for images that contain a land mass
     - `*has_ocean`:
        - `0` for false, `1` for true. If image analysis is run, this filters for images that contain an ocean
-    - * = not yet implemented
+    - \* = not yet implemented
+  - Usage:
+    - Usage can have any number of filters 
+    - eg: `RETRIEVE|image_id|10`
+    - eg: `RETRIEVE|capture_epoch|1736797132`
