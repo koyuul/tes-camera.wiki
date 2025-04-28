@@ -1,29 +1,32 @@
-This page is for an operator of the camera board. When booted, the Coral runs a python file with a client socket, which is expecting one or more of these commands.
-
-### STD_CAPTURE|[camera_select]|[request_epoch]|*[resolution]*
+This page is for an operator of the camera board. When booted, the Pi (or your host board) runs the main.py file with it is expecting one or more of these commands.
+# Commands list (in order of typical use):
+### PING
+- Replies "PONG" back via UART and WiFi socket.
+- Used as the initial handshake (ie: The ESP32 will wait to receive a `PING` command before entering the main loop)
+### CONNECT:[camera_select],*[resolution]*
+- Should __always__ be the first function ran. Initiates the connection between ESP32 and the cameras. This function is kept as a manual command as to allow operators to disable cameras.
 - camera_select: 
-  - 4 binary bits, with each bit corresponding to a certain camera. 1's indicate to take an image, while 0's indicate to not.
-  - eg: `1111` to use all four cameras, `1010` to only use first and third cameras
-- request_epoch: 
-  - Epoch time in seconds, used for organizing and querying during retreivals
-  - eg `1736786368`
+  - 3 binary bits, with each bit corresponding to a certain camera. 1's indicate to take an image, while 0's indicate to not.
+  - eg: `111` to use all four cameras, `1010` to only use first and third cameras
 - (optional) resolution: 
   - Indicate what resolution the images should be taken in. Default is the minimum `340x240`, however default can be changed before launch
-  - __Must be one of the following options__: `320x240`, `640x480`, `1280x720`, `1600x1200`, `1920x1080`, `2048x1536`
+  - __Must__ be one of the following options: `320x240`, `640x480`, `1280x720`, `1600x1200`, `1920x1080`, `2048x1536`
 - eg:
-  - `STD_CAPTURE|1110|1736786368|1280x720`
-  - `STD_CAPTURE|1111|1736786412|320x240`
-
-***
-### RETRIEVE|[key]|[value]|*[additional key-value pairs]*
+  - `CONNECT:111`
+  - `CONNECT:111,1920x1080`
+### CAPTURE:[camera_select],*[resolution]*
+- The primary function used. Will capture an image on each camera specified, then send it over WiFi/UART. 
+- camera_select: See `CONNECT` for parameter details
+- (optional) resolution: See `CONNECT` for parameter details
+- eg:
+  - `CAPTURE:111,1280x720`
+  - `CAPTURE:111,320x240`
+### RETRIEVE:[key],[value],*[additional key-value pairs]*
 - key:
   - Any of the following search terms:
     - `request_epoch`:
        - Find the image group that was requested closest to the time provided in `request_epoch`
        - eg: Our command logs show that we sent a request for an image at 1736786368, so we can query for that using `request_epoch|1736786368`
-    - `capture_epoch`: 
-       - Find the nearest image group that was *captured* closest to the time provided in `capture_epoch`
-       - eg: Our orbit indicates we were over California at 1736797132, so we can query for that using `capture_epoch|1736797132`
     - `image_id`:
        - Find the image group based off the incrementing count of images
        - eg: Find the 5th group of images taken using image_id|5`
@@ -39,5 +42,5 @@ This page is for an operator of the camera board. When booted, the Coral runs a 
     - \* = not yet implemented
   - Usage:
     - Usage can have any number of filters 
-    - eg: `RETRIEVE|image_id|10`
-    - eg: `RETRIEVE|capture_epoch|1736797132`
+    - eg: `RETRIEVE:image_id,10`
+    - eg: `RETRIEVE:capture_epoch,1736797132`
